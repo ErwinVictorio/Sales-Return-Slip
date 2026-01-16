@@ -3,213 +3,201 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fortress Steel - Dynamic SRS Official</title>
+    <title>Fortress Steel - Dynamic SRS System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* WEB VIEW CONTROLS */
-        body { font-family: Arial, sans-serif; background-color: #f0f0f0; margin: 0; padding: 20px; }
-        .controls { 
-            background: white; padding: 20px; border-radius: 8px; 
-            max-width: 800px; margin: 0 auto 20px auto; 
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .controls input, .controls textarea { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-        .full-row { grid-column: span 2; }
-        
-        .btn-group { margin-top: 15px; display: flex; gap: 10px; }
-        button { flex: 1; padding: 12px; border: none; cursor: pointer; font-weight: bold; border-radius: 4px; }
-        .add-btn { background: #28a745; color: white; }
-        .print-btn { background: #b30000; color: white; }
-
-        .item-input-group { border-bottom: 1px dashed #ccc; padding-bottom: 10px; margin-bottom: 10px; position: relative; }
-
         /* PRINT SETTINGS (8.5 x 5.5 Landscape) */
-        .print-container {
-            background: white; width: 8.5in; height: 5.5in; margin: 0 auto;
-            padding: 0.2in 0.4in; box-sizing: border-box; position: relative;
-            border: 1px solid #ddd; display: flex; flex-direction: column;
-        }
-
-        .header { display: flex; justify-content: space-between; align-items: flex-start; }
-        .branding { display: flex; align-items: flex-start; }
-        .logo-img { width: 180px; height: auto; margin-right: 12px; }
-        .company-info h1 { margin: 0; font-size: 19px; font-weight: 900; text-transform: uppercase; }
-        .company-details p { margin: 1px 0; font-size: 8px; line-height: 1.2; }
-        .srs-number-box { text-align: right; }
-        .srs-number { color: red; font-size: 24px; font-weight: bold; font-family: 'Courier New', monospace; }
-        .srs-title { text-align: center; margin: 5px 0; font-weight: bold; font-size: 16px; text-decoration: underline; }
-
-        .details-section { display: flex; justify-content: space-between; font-size: 10px; font-weight: bold; margin-top: 2px; }
-        .details-left { width: 58%; }
-        .details-right { width: 38%; }
-        .line-input { border-bottom: 1.2px solid black; display: inline-block; min-height: 14px; padding-left: 5px; }
-        .details-section p { margin: 4px 0; display: flex; align-items: flex-end; }
-
-        table { width: 100%; border-collapse: collapse; margin-top: 5px; table-layout: fixed; }
-        table, th, td { border: 1.5px solid black; }
-        th { font-size: 9px; height: 20px; background: #fff; }
-        td { font-size: 10px; height: 25px; vertical-align: middle; padding: 2px 5px; word-wrap: break-word; }
-
-        .remarks-section { margin-top: 5px; font-size: 10px; font-weight: bold; }
-
-        .footer-grid { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; font-size: 8.5px; font-weight: bold; padding-bottom: 5px; }
-        .sig-line { border-bottom: 1px solid black; width: 130px; display: inline-block; margin-left: 5px; }
-
         @media print {
             @page { size: landscape; margin: 0; }
-            .controls { display: none; }
+            .no-print { display: none !important; }
             body { background: white; padding: 0; }
-            .print-container { border: none; margin: 0; }
+            .print-container { 
+                border: none !important; 
+                margin: 0 auto !important; 
+                box-shadow: none !important;
+                width: 8.5in !important;
+                height: 5.5in !important;
+            }
         }
+        /* Custom Font for SRS Number */
+        .srs-font { font-family: 'Courier New', monospace; }
+        .line-input { border-bottom: 1.2px solid black; display: inline-block; min-height: 18px; padding-left: 5px; }
     </style>
 </head>
-<body>
+<body class="bg-gray-100 min-h-screen pb-10">
 
-    <div class="controls">
-        <h3>SRS Input Panel</h3>
-        <div class="controls-grid">
-            <div class="full-row"><input type="text" id="in-customer" placeholder="CUSTOMER NAME" oninput="syncText('in-customer', 'out-customer')"></div>
-            <div class="full-row"><input type="text" id="in-address" placeholder="ADDRESS" oninput="syncText('in-address', 'out-address')"></div>
-            <input type="text" id="in-srs" placeholder="SRS NO" oninput="syncText('in-srs', 'srsDisplay')">
-            <input type="date" id="in-date" oninput="syncText('in-date', 'out-date')">
-            <input type="text" id="in-so" placeholder="S.O. NO." oninput="syncText('in-so', 'out-so')">
-            <input type="text" id="in-dr" placeholder="D.R. NO." oninput="syncText('in-dr', 'out-dr')">
-            <input type="text" id="in-si" placeholder="S.I. NO." oninput="syncText('in-si', 'out-si')">
-            <input type="text" id="in-tag-main" placeholder="MAIN TAG / USN NO." oninput="syncText('in-tag-main', 'out-tag-main')">
-            <div class="full-row"><textarea id="in-remarks" placeholder="REMARKS" oninput="syncText('in-remarks', 'out-remarks')"></textarea></div>
+    <nav class="bg-red-800 text-white p-4 shadow-md no-print flex justify-between items-center mb-6">
+        <h1 class="font-bold text-xl tracking-wide">FORTRESS STEEL SRS GENERATOR</h1>
+        <button onclick="toggleModal()" class="bg-white text-red-800 px-4 py-2 rounded font-bold hover:bg-gray-200 transition">
+            📖 USER MANUAL
+        </button>
+    </nav>
+
+    <div class="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-lg no-print mb-10">
+        <h2 class="text-gray-700 font-bold mb-4 border-b pb-2 uppercase text-sm tracking-wider">Step 1: Header Information</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <input type="text" id="in-customer" placeholder="Consumer Name" oninput="syncText('in-customer', 'out-customer')" class="border p-2 rounded w-full focus:ring-2 focus:ring-red-500 outline-none">
+            <input type="text" id="in-address" placeholder="Address" oninput="syncText('in-address', 'out-address')" class="border p-2 rounded w-full focus:ring-2 focus:ring-red-500 outline-none">
+            <input type="text" id="in-srs" placeholder="SRS No. (e.g. 000123)" oninput="syncText('in-srs', 'srsDisplay')" class="border p-2 rounded w-full focus:ring-2 focus:ring-red-500 outline-none">
+            <input type="date" id="in-date" oninput="syncText('in-date', 'out-date')" class="border p-2 rounded w-full focus:ring-2 focus:ring-red-500 outline-none">
+            <input type="text" id="in-so" placeholder="S.O. No." oninput="syncText('in-so', 'out-so')" class="border p-2 rounded w-full focus:ring-2 focus:ring-red-500 outline-none">
+            <input type="text" id="in-dr" placeholder="D.R. No." oninput="syncText('in-dr', 'out-dr')" class="border p-2 rounded w-full focus:ring-2 focus:ring-red-500 outline-none">
+            <input type="text" id="in-si" placeholder="S.I. No." oninput="syncText('in-si', 'out-si')" class="border p-2 rounded w-full focus:ring-2 focus:ring-red-500 outline-none">
+            <input type="text" id="in-tag-main" placeholder="Main Tag / USN No." oninput="syncText('in-tag-main', 'out-tag-main')" class="border p-2 rounded w-full focus:ring-2 focus:ring-red-500 outline-none">
+            <textarea id="in-remarks" placeholder="Remarks" oninput="syncText('in-remarks', 'out-remarks')" class="border p-2 rounded w-full col-span-full h-20 focus:ring-2 focus:ring-red-500 outline-none"></textarea>
         </div>
 
-        <h4>Item List</h4>
+        <h2 class="text-gray-700 font-bold mb-4 border-b pb-2 uppercase text-sm tracking-wider">Step 2: Item List</h2>
         <div id="item-inputs-container">
-            <div class="item-input-group" id="group-0">
-                <div class="controls-grid">
-                    <input type="text" class="item-qty" placeholder="Qty/Unit" oninput="updateTable()">
-                    <input type="text" class="item-tag" placeholder="Tag No." oninput="updateTable()">
-                    <input type="text" class="item-desc full-row" placeholder="Description" oninput="updateTable()">
-                    <input type="text" class="item-reason full-row" placeholder="Reason" oninput="updateTable()">
-                </div>
+            <div class="grid grid-cols-4 gap-2 mb-4 p-3 bg-gray-50 rounded border relative group" id="group-0">
+                <input type="text" class="item-qty border p-2 rounded" placeholder="Qty/Unit" oninput="updateTable()">
+                <input type="text" class="item-tag border p-2 rounded" placeholder="Tag No." oninput="updateTable()">
+                <input type="text" class="item-desc border p-2 rounded col-span-2" placeholder="Description" oninput="updateTable()">
+                <input type="text" class="item-reason border p-2 rounded col-span-4 mt-2" placeholder="Reason for Return" oninput="updateTable()">
             </div>
         </div>
-        
-        <div class="btn-group">
-            <button class="add-btn" onclick="addItemRow()">+ Add More Item</button>
-            <button class="print-btn" onclick="window.print()">🖨️ PRINT FORM</button>
+
+        <div class="flex gap-4 mt-6">
+            <button onclick="addItemRow()" class="flex-1 bg-green-600 text-white font-bold py-3 rounded hover:bg-green-700 shadow-md transition">
+                + ADD MORE ITEM
+            </button>
+            <button onclick="window.print()" class="flex-1 bg-red-700 text-white font-bold py-3 rounded hover:bg-red-800 shadow-md transition">
+                🖨️ PRINT OFFICIAL FORM
+            </button>
         </div>
     </div>
 
-    <div class="print-container">
-        <div class="header">
-            <div class="branding">
-                <img src="./OFFICIAL_HORIZONTAL_FSI_NO_SHADOW.png" alt="Logo" class="logo-img">
-                <div class="company-info">
-                    <h1>FORTRESS STEEL INC</h1>
-                    <div class="company-details">
-                        <p>No. 7 Howard St., Filinvest East Subdivision, Brgy. Mayamot, Antipolo City</p>
-                        <p>Tel No.: (02) 8371.0364 to 69 | Fax No.: (02) 8371.1239</p>
-                    </div>
+    <div class="print-container bg-white mx-auto border shadow-2xl p-[0.3in] flex flex-col" style="width: 8.5in; height: 5.5in;">
+        <div class="flex justify-between items-start">
+            <div class="flex items-start">
+                <img src="./OFFICIAL_HORIZONTAL_FSI_NO_SHADOW.png" alt="Logo" class="w-44 mr-3">
+                <div class="leading-tight">
+                    <h1 class="text-xl font-black uppercase">FORTRESS STEEL INC</h1>
+                    <p class="text-[8px]">No. 7 Howard St., Filinvest East Subdivision, Brgy. Mayamot, Antipolo City</p>
+                    <p class="text-[8px]">Tel No.: (02) 8371.0364 to 69 | Fax No.: (02) 8371.1239</p>
                 </div>
             </div>
-            <div class="srs-number-box">
-                <p style="font-size: 11px; font-weight: bold; margin: 0;">S.R.S. No. :</p>
-                <div class="srs-number" id="srsDisplay">000000</div>
+            <div style="display: flex; align-items: center;" class="text-right">
+                <p class="text-[10px] font-bold">S.R.S. No. :</p>
+                <div id="srsDisplay" class="text-red-600 text-2xl font-bold srs-font">000000</div>
             </div>
         </div>
 
-        <div class="srs-title">SALES RETURN SLIP</div>
+        <div class="text-center font-bold text-lg underline my-1 italic">SALES RETURN SLIP</div>
 
-        <div class="details-section">
-            <div class="details-left">
-                <p>CUSTOMER : <span id="out-customer" class="line-input" style="flex-grow: 1;"></span></p>
-                <p>ADDRESS : <span id="out-address" class="line-input" style="flex-grow: 1;"></span></p>
+        <div class="grid grid-cols-2 gap-4 text-[10px] font-bold mb-1">
+            <div class="space-y-1">
+                <div class="flex">CUSTOMER: <span id="out-customer" class="line-input flex-grow ml-1"></span></div>
+                <div class="flex">ADDRESS: <span id="out-address" class="line-input flex-grow ml-1"></span></div>
             </div>
-            <div class="details-right">
-                <p>DATE : <span id="out-date" class="line-input" style="flex-grow: 1;"></span></p>
-                <p>S.O. NO. : <span id="out-so" class="line-input" style="flex-grow: 1;"></span></p>
-                <p>D.R. NO. : <span id="out-dr" class="line-input" style="flex-grow: 1;"></span></p>
-                <p>S.I. NO. : <span id="out-si" class="line-input" style="flex-grow: 1;"></span></p>
+            <div class="grid grid-cols-2 gap-x-2 gap-y-1">
+                <div class="flex">DATE: <span id="out-date" class="line-input flex-grow ml-1"></span></div>
+                <div class="flex">S.O. NO: <span id="out-so" class="line-input flex-grow ml-1"></span></div>
+                <div class="flex">D.R. NO: <span id="out-dr" class="line-input flex-grow ml-1"></span></div>
+                <div class="flex">S.I. NO: <span id="out-si" class="line-input flex-grow ml-1"></span></div>
             </div>
         </div>
 
-        <div class="return-via">
+        <div class="text-[10px] font-bold my-1">
             RETURN VIA : &nbsp; CUSTOMER ( &nbsp;&nbsp; ) &nbsp;&nbsp; TRUCKING ( &nbsp;&nbsp; ) 
-            &nbsp;&nbsp;&nbsp; TAG / USN NO. <span id="out-tag-main" class="line-input" style="width: 120px; margin-left: 5px;"></span>
+            &nbsp;&nbsp;&nbsp; TAG / USN NO. <span id="out-tag-main" class="line-input w-32 ml-1"></span>
         </div>
 
-        <table id="printableTable">
+        <table class="w-full border-collapse border-[1.5px] border-black text-[10px]">
             <thead>
-                <tr>
-                    <th width="12%">QTY/UNIT</th>
-                    <th width="18%">TAG / USN NO.</th>
-                    <th width="45%">DESCRIPTION</th>
-                    <th width="25%">REASON</th>
+                <tr class="border-b-[1.5px] border-black">
+                    <th class="border-r-[1.5px] border-black w-[12%] py-1">QTY/UNIT</th>
+                    <th class="border-r-[1.5px] border-black w-[18%]">TAG/USN NO.</th>
+                    <th class="border-r-[1.5px] border-black w-[45%]">DESCRIPTION</th>
+                    <th class="w-[25%]">REASON</th>
                 </tr>
             </thead>
-            <tbody id="tableBody">
-                </tbody>
+            <tbody id="tableBody"></tbody>
         </table>
 
-        <div class="remarks-section">REMARKS : <span id="out-remarks" class="line-input" style="width: 88%;"></span></div>
+        <div class="text-[10px] font-bold mt-1 flex">
+            REMARKS: <span id="out-remarks" class="line-input flex-grow ml-1"></span>
+        </div>
 
-        <div class="footer-grid">
-            <div>
-                <p>PREPARED BY : <span class="sig-line"></span></p>
-                <p>RECEIVED BY : <span class="sig-line"></span></p>
-                <p>CHECKED BY : <span class="sig-line"></span></p>
+        <div class="grid grid-cols-2 mt-auto text-[9px] font-bold gap-4 pb-2">
+            <div class="space-y-1">
+                <p>PREPARED BY: <span class="sig-line border-b border-black w-32 inline-block ml-1"></span></p>
+                <p>RECEIVED BY: <span class="sig-line border-b border-black w-32 inline-block ml-1"></span></p>
+                <p>CHECKED BY : <span class="sig-line border-b border-black w-32 inline-block ml-1"></span></p>
             </div>
-            <div>
-                <p>POSTED BY : <span class="sig-line"></span></p>
-                <p>APPROVED BY : <span class="sig-line"></span></p>
-                <p>CERTIFIED BY : <span class="sig-line"></span></p>
+            <div class="grid grid-cols-1 space-y-1">
+                <p>POSTED BY: <span class="sig-line border-b border-black w-32 inline-block ml-1"></span></p>
+                <p>APPROVED BY: <span class="sig-line border-b border-black w-32 inline-block ml-1"></span></p>
+                <p>NOTED BY: <span class="sig-line border-b border-black w-32 inline-block ml-1"></span></p>
             </div>
+        </div>
+    </div>
+
+    <div id="manualModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-50 no-print px-4">
+        <div class="bg-white rounded-lg max-w-lg w-full p-6 shadow-2xl relative">
+            <button onclick="toggleModal()" class="absolute top-3 right-3 text-gray-500 hover:text-red-600 text-2xl font-bold">&times;</button>
+            <h3 class="text-xl font-bold text-red-800 mb-4 flex items-center">
+                📖 SRS System User Manual
+            </h3>
+            <div class="text-gray-700 space-y-4 text-sm leading-relaxed">
+                <p><strong>1. Encode Header:</strong> Fill up the Consumer Name, Address, and Document numbers. The data will automatically reflect on the form below.</p>
+                <p><strong>2. Item Entry:</strong> Type the details in the Item List. Use the <strong>"Add More Item"</strong> button if you have more than one item to return.</p>
+                <p><strong>3. Auto-Sync:</strong> No need to save! Everything you type is updated in real-time in the printable preview.</p>
+                <p><strong>4. Printing:</strong> Once ready, click <strong>"Print Official Form"</strong>. The system will automatically hide the input panel and only print the official 8.5x5.5 form.</p>
+            </div>
+            <button onclick="toggleModal()" class="mt-6 w-full bg-red-800 text-white py-2 rounded font-bold hover:bg-red-900 transition">
+                UNDERSTOOD
+            </button>
         </div>
     </div>
 
     <script>
-        // Sync header texts
         function syncText(sourceId, targetId) {
             document.getElementById(targetId).innerText = document.getElementById(sourceId).value;
         }
 
-        // Add a new input group in the control panel
         function addItemRow() {
             const container = document.getElementById('item-inputs-container');
-            const rowCount = container.getElementsByClassName('item-input-group').length;
-            
+            const rowCount = container.children.length;
             const newDiv = document.createElement('div');
-            newDiv.className = 'item-input-group';
-            newDiv.id = 'group-' + rowCount;
+            newDiv.className = 'grid grid-cols-4 gap-2 mb-4 p-3 bg-gray-50 rounded border relative group animate-fade-in';
             newDiv.innerHTML = `
-                <div class="controls-grid">
-                    <input type="text" class="item-qty" placeholder="Qty/Unit" oninput="updateTable()">
-                    <input type="text" class="item-tag" placeholder="Tag No." oninput="updateTable()">
-                    <input type="text" class="item-desc full-row" placeholder="Description" oninput="updateTable()">
-                    <input type="text" class="item-reason full-row" placeholder="Reason" oninput="updateTable()">
-                </div>
+                <input type="text" class="item-qty border p-2 rounded" placeholder="Qty/Unit" oninput="updateTable()">
+                <input type="text" class="item-tag border p-2 rounded" placeholder="Tag No." oninput="updateTable()">
+                <input type="text" class="item-desc border p-2 rounded col-span-2" placeholder="Description" oninput="updateTable()">
+                <input type="text" class="item-reason border p-2 rounded col-span-4 mt-2" placeholder="Reason for Return" oninput="updateTable()">
+                <button onclick="this.parentElement.remove(); updateTable();" class="absolute -right-2 -top-2 bg-red-500 text-white w-6 h-6 rounded-full text-xs font-bold shadow hover:bg-red-700 no-print">X</button>
             `;
             container.appendChild(newDiv);
-            updateTable(); // Refresh table view
+            updateTable();
         }
 
-        // Real-time update: Syncs all input groups to the printable table
         function updateTable() {
             const tbody = document.getElementById('tableBody');
-            tbody.innerHTML = ''; // Clear table
-
-            const qtyInputs = document.getElementsByClassName('item-qty');
-            const tagInputs = document.getElementsByClassName('item-tag');
-            const descInputs = document.getElementsByClassName('item-desc');
-            const reasonInputs = document.getElementsByClassName('item-reason');
+            tbody.innerHTML = '';
+            const qtyInputs = document.querySelectorAll('.item-qty');
+            const tagInputs = document.querySelectorAll('.item-tag');
+            const descInputs = document.querySelectorAll('.item-desc');
+            const reasonInputs = document.querySelectorAll('.item-reason');
 
             for (let i = 0; i < qtyInputs.length; i++) {
                 const row = tbody.insertRow();
-                row.insertCell(0).innerText = qtyInputs[i].value;
-                row.insertCell(1).innerText = tagInputs[i].value;
-                row.insertCell(2).innerText = descInputs[i].value;
-                row.insertCell(3).innerText = reasonInputs[i].value;
+                row.className = "border-b border-black align-top";
+                row.innerHTML = `
+                    <td class="border-r border-black p-1 text-center">${qtyInputs[i].value}</td>
+                    <td class="border-r border-black p-1 text-center">${tagInputs[i].value}</td>
+                    <td class="border-r border-black p-1 whitespace-pre-wrap">${descInputs[i].value}</td>
+                    <td class="p-1 whitespace-pre-wrap">${reasonInputs[i].value}</td>
+                `;
             }
         }
 
-        // Initialize table on load
+        function toggleModal() {
+            const modal = document.getElementById('manualModal');
+            modal.classList.toggle('hidden');
+        }
+
+        // Init
         updateTable();
     </script>
 </body>
